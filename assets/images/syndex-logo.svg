@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="SynDex">
+  <g stroke="#302b3b" stroke-width="1.5" stroke-linejoin="round">
+    <path fill="#c4b5fd" d="M16 58 104 4h70L56 81l72 43 36 22-36 24L16 105z"/>
+    <path fill="#aa98ed" d="m16 58 40 23v49l-40-25z"/>
+    <path fill="#b7a5f3" d="m56 81 72 43 36 22-36 24-72-43z"/>
+    <path fill="#9ee8c8" d="m174 4 65 39v53l-40-24-59-41z"/>
+    <path fill="#b9f1d8" d="m174 4 65 39-40 29-59-41z"/>
+    <path fill="#fdba74" d="m128 80 36-21 75 44v48L128 88l-72 42-40-24 40-25z"/>
+    <path fill="#eda45f" d="m128 80 36-21-36 29 111 63v48l-88-51-35-22z"/>
+    <path fill="#9ee8c8" d="m16 164 65 38 35 16-35 34-65-38z"/>
+    <path fill="#8bd8b6" d="m16 164 65 38v50l-65-38z"/>
+    <path fill="#c4b5fd" d="m116 218 35-24 88-51v48l-88 51z"/>
+    <path fill="#ac96ef" d="m151 194 88-51v48l-88 51z"/>
+  </g>
+</svg>

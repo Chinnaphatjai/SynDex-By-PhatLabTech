@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SynDex — PhatLabTech</title>
+  <meta name="description" content="ดัชนีโครงสร้างโค้ดและ Logic ฉบับค้นหาไว ไม่ต้องพึ่งพา AI">
+  <link rel="canonical" href="https://syndex.phatlabtech.com/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="./assets/images/syndex-logo.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/images/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/images/syndex-icon.png">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body class="font-sans">
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+  <div id="canopy-bg" aria-hidden="true"></div>
+  <canvas id="petals-2d" aria-hidden="true"></canvas>
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <header class="hero-header" id="siteHeader">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <img src="./assets/images/syndex-icon.png" alt="SynDex" width="30" height="30">
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">SynDex — PhatLabTech</h1>
+        <p class="brand-tagline">ดัชนีโครงสร้างโค้ดและ Logic ฉบับค้นหาไว</p>
+      </div>
+    </div>
+
+    <nav class="top-nav" aria-label="มุมมองหลัก">
+      <button type="button" class="nav-tab active" data-view="search">ค้นหา</button>
+      <button type="button" class="nav-tab" data-view="library">คลังบทเรียน</button>
+      <button type="button" class="nav-tab" data-view="path">เส้นทางเรียนรู้</button>
+      <button type="button" class="nav-tab" data-view="cheatsheet">สรุปรวม</button>
+    </nav>
+
+    <div class="header-tools">
+      <div class="header-theme-switch" role="group" aria-label="สลับธีมสี">
+        <button type="button" class="theme-pill" data-theme-set="light">สว่าง</button>
+        <button type="button" class="theme-pill" data-theme-set="sepia">ถนอมสายตา</button>
+        <button type="button" class="theme-pill active" data-theme-set="dark">มืด</button>
+      </div>
+      <button type="button" class="tool-btn reader-trigger" id="readerSettingsBtn" aria-expanded="false" aria-controls="readerPanel">ตั้งค่าการอ่าน</button>
+      <span class="meta-badge" id="totalCountBadge">0 คำสั่ง</span>
+    </div>
+  </header>
+
+  <!-- Reader Settings Panel (desktop popover / mobile thumb-zone sheet) -->
+  <aside class="reader-panel" id="readerPanel" hidden aria-label="แถบปรับแต่งการอ่าน">
+    <div class="reader-panel-head">
+      <h2>ตั้งค่าการอ่าน</h2>
+      <button type="button" class="drawer-close-btn" id="readerCloseBtn">ปิด</button>
+    </div>
+
+    <div class="reader-row">
+      <span class="reader-label">ธีมสี</span>
+      <div class="seg-group" role="group" aria-label="เลือกธีมสี">
+        <button type="button" class="seg-btn" data-theme-set="dark">Dark</button>
+        <button type="button" class="seg-btn" data-theme-set="light">Light</button>
+        <button type="button" class="seg-btn" data-theme-set="sepia">Sepia</button>
+      </div>
+    </div>
+
+    <div class="reader-row">
+      <span class="reader-label">ขนาดตัวอักษร (<strong id="fontPxLabel">18px</strong>)</span>
+      <div class="seg-group" role="group" aria-label="ปรับขนาดตัวอักษร">
+        <button type="button" class="seg-btn" data-font-step="-1">A-</button>
+        <button type="button" class="seg-btn" data-font-reset="18">A</button>
+        <button type="button" class="seg-btn" data-font-step="1">A+</button>
+      </div>
+    </div>
+
+    <div class="reader-row">
+      <span class="reader-label">รูปแบบฟอนต์ไทย</span>
+      <div class="seg-group" role="group" aria-label="เลือกรูปแบบฟอนต์">
+        <button type="button" class="seg-btn" data-font-family="sans">ไม่มีหัว</button>
+        <button type="button" class="seg-btn" data-font-family="serif">มีหัว</button>
+      </div>
+    </div>
+
+    <div class="reader-row">
+      <span class="reader-label">ระยะห่างบรรทัด</span>
+      <div class="seg-group" role="group" aria-label="เลือกระยะห่างบรรทัด">
+        <button type="button" class="seg-btn" data-line-height="1.6">ปกติ (1.6)</button>
+        <button type="button" class="seg-btn" data-line-height="1.8">สบายตา (1.8)</button>
+      </div>
+    </div>
+
+    <div class="reader-row">
+      <span class="reader-label">พื้นหลัง</span>
+      <button type="button" class="seg-btn wide-toggle" id="calmBgBtn" aria-pressed="false">โหมดพื้นหลังสงบ</button>
+    </div>
+  </aside>
+
+  <!-- Mobile Thumb-Zone Bar (Library Reading Mode, <= 768px) -->
+  <nav class="mobile-thumb-bar" id="mobileThumbBar" aria-label="เครื่องมือการอ่านบนมือถือ">
+    <button type="button" class="thumb-btn" id="thumbTocBtn">สารบัญ</button>
+    <button type="button" class="thumb-btn" id="thumbPrevBtn">ก่อนหน้า</button>
+    <button type="button" class="thumb-btn" id="thumbNextBtn">ถัดไป</button>
+    <button type="button" class="thumb-btn" id="thumbSettingsBtn">ธีม/ตั้งค่า</button>
+  </nav>
+
+  <!-- Mobile Thumb-Zone Floating Button -->
+  <button type="button" class="mobile-reader-fab" id="mobileReaderFab" aria-controls="readerPanel" aria-expanded="false">Aa ตั้งค่า</button>
+
+  <!-- View 1: Hero Search (default) -->
+  <main class="view-section view-search" id="viewSearch">
+    <section class="glass-card" id="searchPanel" aria-label="แผงค้นหาคำสั่ง">
+      <input
+        type="search"
+        id="searchInput"
+        class="hero-search-input"
+        autocomplete="off"
+        placeholder="พิมพ์เป้าหมายที่ต้องการ เช่น วนซ้ำ, เช็คเงื่อนไข, เก็บข้อมูลหลายคน"
+        aria-label="ช่องค้นหาคำสั่ง"
+      >
+      <button type="button" id="clearSearchBtn" class="clear-btn" hidden>ล้าง</button>
+
+      <div class="toolbar">
+        <div class="chip-group">
+          <div class="chip-group" role="tablist" aria-label="เลือกโหมดการค้นหา">
+            <button type="button" class="chip-btn active" id="modeGoalBtn" role="tab" aria-selected="true" data-mode="goal">อยากทำอะไร</button>
+            <button type="button" class="chip-btn" id="modeCommandBtn" role="tab" aria-selected="false" data-mode="command">ค้นจากชื่อคำสั่ง</button>
+          </div>
+          <button type="button" class="chip-btn" id="teachingToggleBtn" aria-pressed="false">
+            <span id="teachingToggleText">โหมดผู้สอน</span>
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="lang-control">
+            <select id="langSelect" class="lang-select" aria-label="เลือกภาษาโปรแกรม">
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="java">Java</option>
+            </select>
+            <svg class="lang-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <button type="button" id="openAllBtn" class="icon-raw-btn" title="เปิดดูรายการทั้งหมด" aria-label="เปิดดูรายการทั้งหมด">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 6H20M4 12H20M4 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button type="button" id="heroSearchBtn" class="orange-search-btn" title="ค้นหา" aria-label="ค้นหาคำสั่ง">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M19.5 19.5L16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- View 2: Library / Book Mode -->
+  <main class="view-section view-workspace" id="viewLibrary" hidden aria-label="คลังบทเรียน">
+    <div class="workspace-shell">
+      <div class="workspace-bar">
+        <div class="workspace-bar-left">
+          <button type="button" class="mobile-toc-btn" id="mobileTocBtn">สารบัญ</button>
+          <select class="ws-lang-select" data-lang-sync aria-label="เลือกภาษาในคลังบทเรียน">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="java">Java</option>
+          </select>
+          <button type="button" class="cat-pill" id="libBookmarkFilterBtn" aria-pressed="false">ที่บันทึกไว้</button>
+        </div>
+        <div class="workspace-bar-right">
+          <span class="result-count" id="libProgressBadge">อ่านแล้ว 0/0</span>
+        </div>
+      </div>
+
+      <div class="library-layout">
+        <aside class="library-toc" id="libraryToc" aria-label="สารบัญคำสั่ง">
+          <div class="toc-head">
+            <h2>สารบัญ</h2>
+            <button type="button" class="toc-close-btn" id="tocCloseBtn">ปิด</button>
+          </div>
+          <input type="search" id="libFilterInput" class="toc-filter" placeholder="กรองชื่อคำสั่งหรือหมวด..." aria-label="กรองสารบัญ">
+          <div id="libTocList" class="toc-groups"></div>
+        </aside>
+        <div class="toc-backdrop" id="tocBackdrop" hidden></div>
+
+        <article class="library-reader" id="libraryReader" aria-live="polite"></article>
+      </div>
+    </div>
+  </main>
+
+  <!-- View 3: Learning Path -->
+  <main class="view-section view-workspace" id="viewPath" hidden aria-label="เส้นทางเรียนรู้">
+    <div class="workspace-shell">
+      <div class="workspace-bar">
+        <div class="workspace-bar-left">
+          <h2 class="ws-title">เส้นทางเรียนรู้</h2>
+          <select class="ws-lang-select" data-lang-sync aria-label="เลือกภาษาในเส้นทางเรียนรู้">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="java">Java</option>
+          </select>
+        </div>
+        <div class="workspace-bar-right">
+          <span class="result-count" id="pathProgressText">0 / 0 รายการ (0%)</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="pathProgressFill" style="width:0%"></div>
+      </div>
+
+      <div id="pathStages" class="path-stages"></div>
+    </div>
+  </main>
+
+  <!-- View 4: Cheat Sheet -->
+  <main class="view-section view-workspace" id="viewCheatSheet" hidden aria-label="สรุปรวม">
+    <div class="workspace-shell">
+      <div class="workspace-bar">
+        <div class="workspace-bar-left">
+          <h2 class="ws-title">สรุปรวม (Cheat Sheet)</h2>
+          <select class="ws-lang-select" data-lang-sync aria-label="เลือกภาษาในหน้าสรุปรวม">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="java">Java</option>
+          </select>
+          <button type="button" class="cat-pill" id="csBookmarkFilterBtn" aria-pressed="false">ที่บันทึกไว้</button>
+        </div>
+        <div class="workspace-bar-right">
+          <span class="result-count" id="csCountText">0 รายการ</span>
+        </div>
+      </div>
+
+      <div class="category-bar cs-cats" id="csCategoryBar" aria-label="กรองตามหมวดหมู่"></div>
+      <div class="cheat-grid" id="cheatGrid"></div>
+    </div>
+  </main>
+
+  <!-- Search Results Modal / Glass Drawer -->
+  <div class="results-overlay" id="resultsOverlay" hidden>
+    <div class="results-backdrop" id="resultsBackdrop"></div>
+    <section class="results-drawer" role="dialog" aria-modal="true" aria-label="ผลลัพธ์การค้นหาและการ์ดคำสั่ง">
+      <div class="drawer-topbar">
+        <div class="drawer-search-wrap">
+          <input type="search" id="drawerSearchInput" class="drawer-search-input" autocomplete="off" placeholder="พิมพ์ค้นหาใหม่ได้ที่นี่..." aria-label="ช่องค้นหาภายในหน้าต่างผลลัพธ์">
+          <button type="button" class="drawer-clear-btn" id="drawerClearBtn" hidden>ล้างคำค้น</button>
+        </div>
+        <button type="button" class="drawer-close-btn" id="closeDrawerBtn" aria-label="ปิดหน้าต่างผลลัพธ์">ปิด</button>
+      </div>
+      <div class="drawer-cat-row">
+        <div class="category-bar" id="categoryBar" aria-label="กรองตามหมวดหมู่"></div>
+      </div>
+
+      <div class="presentation-nav" id="presentationNav" hidden>
+        <button type="button" class="nav-slide-btn" id="prevSlideBtn">Prev</button>
+        <div class="slide-indicator" id="slideIndicator">1 / 5</div>
+        <button type="button" class="nav-slide-btn" id="nextSlideBtn">Next</button>
+      </div>
+
+      <div class="workspace-grid" id="workspaceGrid">
+        <aside class="list-column" id="listColumn" aria-label="รายการคำสั่ง">
+          <div class="panel-header">
+            <h2 class="panel-title">รายการคำสั่ง</h2>
+            <span class="result-count" id="resultCount">0 รายการ</span>
+          </div>
+          <div class="command-list" id="commandList" role="listbox" aria-label="เลือกคำสั่งเพื่อดูรายละเอียด"></div>
+        </aside>
+
+        <article class="detail-column" id="detailCard" aria-live="polite"></article>
+      </div>
+    </section>
+  </div>
+
+  <footer class="hero-footer">
+    <div class="footer-left">
+      <span>SynDex by PhatLabTech</span>
+      <a href="https://syndex.phatlabtech.com/">syndex.phatlabtech.com</a>
+    </div>
+    <div class="footer-right">
+      <button type="button" class="footer-link-btn" id="footerCookieBtn">ตั้งค่าคุกกี้และข้อมูล</button>
+      <button type="button" class="footer-link-btn" id="footerClearDataBtn">ล้างข้อมูลในเครื่อง</button>
+    </div>
+  </footer>
+
+  <script src="./assets/js/consent.js"></script>
+  <script type="module" src="./assets/js/bg-effect.js"></script>
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>
